@@ -1,0 +1,20 @@
+--- a/smali/o/bc1.smali
++++ b/smali/o/bc1.smali
+@@ -895,7 +895,7 @@
+ 
+     .line 394
+     .line 395
+-    if-eqz v12, :cond_f
++    goto :cond_f
+ 
+     .line 396
+     .line 397
+@@ -1024,7 +1024,7 @@
+ 
+     .line 454
+     .line 455
+-    if-eqz v12, :cond_13
++    goto :cond_13
+ 
+     .line 456
+     .line 457
