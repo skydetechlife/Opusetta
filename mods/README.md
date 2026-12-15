@@ -5,6 +5,30 @@ SHA-256 `f004c0e5f1c32c23edd50e771aa5dc6b8dece8f242bf1dfe4b42b0b62faaaaf0`）打
 公开仓库只是外壳，真正的逻辑在闭源的私有核心（DEX + `libcr_core.so`）里，所以补丁在
 apktool 反编译出来的 smali 层完成，不修改任何 Java 源码。
 
+- 原作者（上游项目）：**ShintoKosei** — https://github.com/ShintoKosei/Opusetta
+- 本仓库（修改版 fork）：**skydetechlife/Opusetta** — https://github.com/skydetechlife/Opusetta
+
+## 本仓库修复了什么（What this fork fixes）
+
+上游 Opusetta v2.3.1 存在的问题，及本 fork 的对应修复：
+
+1. **「伪装目标国家/MCC 处于拦截列表」误熔断（高发）**：守卫调用 `o.Rt.b(0, 国家码)` 和
+   `o.Rt.b(1, MCC)` 判断伪装目标是否"在受限名单里"。实测 `libcr_core.so` 的 `b()` 并没有名单：
+   它只对字符串字符码求和，**和为偶数返回 1、奇数返回 0**（`JP` 154→1、`440` 152→1，
+   但 `CN` 145→0、`HK` 147→0；`US` 168→1 同样会被拦）。结果是约 50% 概率随机熔断——
+   伪装日本（`jp_tyo`，MCC 440）在开启「拦截中国/受限系统信息泄漏」时被拦「安全警报 · 已阻止启动」。
+   上游 issue #1「台湾 MCC 466 误判熔断」属同类现象，作者在 v2.1.0 声称修复，但该 native 判定
+   在 v2.3.1 仍存在。
+   → 本 fork 在 `smali/o/bc1.smali` 去掉这两处 `b()` 判定（其余守卫逻辑保留）。
+2. **远程开关可远程终止/强制升级**：`o.lII` / `o.k4` 会把 `blocked` 变成 `killProcess` + `exit(0)`，
+   或把 `forceUpdate` 变成强制升级；更新说明里的 `[FORCE_UPDATE]` 也会锁死使用。
+   → 本 fork 让这两处回调结果恒为 false，并忽略 `[FORCE_UPDATE]` 标记。
+3. **后台周期性远程心跳（约 4 小时一次）**：`o.BgJob.onStartJob()` 会定期启动后台任务回调远程。
+   → 本 fork 改为直接 `return false`。
+
+修复后的效果：开启守卫 + 伪装日本可正常启动 Claude；真实 CN/HK/MO SIM、MCC 460、时区/语言泄漏
+检测仍照常拦截；不受作者远程开关与强制升级影响。
+
 ## 中文
 
 ### 改了什么
@@ -87,6 +111,34 @@ apksigner sign --ks <your.keystore> --ks-key-alias <alias> \
 ---
 
 ## English
+
+- Original author (upstream project): **ShintoKosei** — https://github.com/ShintoKosei/Opusetta
+- This fork: **skydetechlife/Opusetta** — https://github.com/skydetechlife/Opusetta
+
+### What this fork fixes
+
+Problems in upstream Opusetta v2.3.1 and the corresponding fixes in this fork:
+
+1. **False "spoof country/MCC is restricted" circuit breaker (frequent)**: the guard calls
+   `o.Rt.b(0, country)` and `o.Rt.b(1, MCC)` to decide whether the spoof target is "on the restricted
+   list". Measured on-device, `libcr_core.so`'s `b()` has no list at all: it just sums the string's
+   character codes and returns **1 for even sums, 0 for odd** (`JP` 154→1, `440` 152→1, but `CN` 145→0,
+   `HK` 147→0; `US` 168→1 is "blocked" too). That makes the block a ~50% coin flip — spoofing Japan
+   (`jp_tyo`, MCC 440) with "intercept CN/restricted system info leaks" enabled hits
+   "Security alert · launch blocked". Upstream issue #1 ("Taiwan MCC 466 falsely tripped") is the same
+   class of bug; the author claimed a fix in v2.1.0, but the native check was still present in v2.3.1.
+   → this fork removes those two `b()` terms in `smali/o/bc1.smali` (all other guard logic stays intact).
+2. **Remote kill / forced update via the remote gate**: `o.lII` / `o.k4` turn a `blocked` verdict into
+   `killProcess` + `exit(0)` and `forceUpdate` into a forced upgrade; a `[FORCE_UPDATE]` tag in the
+   release notes also locks the app.
+   → this fork forces both callbacks to false and ignores the `[FORCE_UPDATE]` tag.
+3. **Periodic background remote heartbeat (~every 4 hours)**: `o.BgJob.onStartJob()` spawns a background
+   job that talks to the remote.
+   → this fork makes it `return false`.
+
+After the fixes: the guard can stay enabled while spoofing Japan; real CN/HK/MO SIM, MCC 460 and
+timezone/locale leak detection still block as intended; the author's remote switch and force-update no
+longer affect the app.
 
 ### What this is
 

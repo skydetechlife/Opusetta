@@ -6,6 +6,13 @@
 
 [简体中文](README.md) · **English**
 
+> **About this repo** — This is a modified fork (`skydetechlife/Opusetta`) of **Opusetta** by the original author **[ShintoKosei](https://github.com/ShintoKosei/Opusetta)**, updated for upstream v2.3.4 (versionCode 55).
+> Upstream project / original author: ShintoKosei · https://github.com/ShintoKosei/Opusetta
+> See [`mods/README.md`](mods/README.md) for the fixes and build details:
+> 1) neutralises the remote gate's `blocked`/`forceUpdate` verdicts (no remote kill or forced upgrade);
+> 2) disables the anonymous "Usage & diagnostics" telemetry upload;
+> 3) upstream has removed the `[FORCE_UPDATE]` tag parsing and the old background heartbeat job, so those old patches are retired; all other guard logic (CN/HK/MO list, real SIM/MCC/timezone/locale leak checks, exit-IP checks) is unchanged.
+
 A modern Android device-environment spoofing and guard module built on `libxposed` API 102. Designed for region-sensitive Android applications such as Claude, it provides fine-grained overrides for Telephony/SIM, TimeZone, Locale & Configuration, GPS/Fused Location (with micro-drift), Device Model (`Build.*`), deterministic `ANDROID_ID`, Wi-Fi sanitization & synthetic nearby APs, and unmetered/VPN masking — paired with a fail-closed Pre-Launch Guard, local IP & environment audit, and a dual Miuix / Material 3 Expressive UI.
 
 > Blending *Opus* (Latin for a musical work) with the Italian diminutive suffix *-etta* (as in *operetta*, echoing small-form pieces like a *sonatina*), **Opusetta** means *"a little opus"*—reflected in its two-tone `Opus` + `etta` wordmark and nimble, under 4 MB footprint.
