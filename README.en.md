@@ -6,11 +6,12 @@
 
 [简体中文](README.md) · **English**
 
-> **About this repo** — This is a modified fork (`skydetechlife/Opusetta`) of **Opusetta** by the original author **[ShintoKosei](https://github.com/ShintoKosei/Opusetta)**, updated for upstream v2.3.4 (versionCode 55).
+> **About this repo** — This is a modified fork (`skydetechlife/Opusetta`) of **Opusetta** by the original author **[ShintoKosei](https://github.com/ShintoKosei/Opusetta)**, synced to upstream v2.3.4 (versionCode 55).
 > Upstream project / original author: ShintoKosei · https://github.com/ShintoKosei/Opusetta
-> See [`mods/README.md`](mods/README.md) for the fixes and build details:
-> 1) neutralises the remote gate's `blocked`/`forceUpdate` verdicts (no remote kill or forced upgrade);
-> 2) disables the anonymous "Usage & diagnostics" telemetry upload;
+> **Note: the v2.3.4 private core verifies the official APK signing certificate at the native layer; any re-signed/modified build crashes on launch (JNI natives are not registered). The v2.3.4 patches are kept for reference only — the last working mod on device is v2.3.1 (versionCode 52).** See [`mods/README.md`](mods/README.md).
+> What this fork changes:
+> 1) neutralises the remote gate's `blocked`/`forceUpdate` verdicts (active in v2.3.1; patch kept for v2.3.4);
+> 2) disables the anonymous "Usage & diagnostics" telemetry upload (v2.3.4 patch);
 > 3) upstream has removed the `[FORCE_UPDATE]` tag parsing and the old background heartbeat job, so those old patches are retired; all other guard logic (CN/HK/MO list, real SIM/MCC/timezone/locale leak checks, exit-IP checks) is unchanged.
 
 A modern Android device-environment spoofing and guard module built on `libxposed` API 102. Designed for region-sensitive Android applications such as Claude, it provides fine-grained overrides for Telephony/SIM, TimeZone, Locale & Configuration, GPS/Fused Location (with micro-drift), Device Model (`Build.*`), deterministic `ANDROID_ID`, Wi-Fi sanitization & synthetic nearby APs, and unmetered/VPN masking — paired with a fail-closed Pre-Launch Guard, local IP & environment audit, and a dual Miuix / Material 3 Expressive UI.

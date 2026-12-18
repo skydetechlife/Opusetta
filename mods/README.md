@@ -5,6 +5,15 @@ SHA-256 `e854217a2601d808adff6e9ab6f90546f552c91c97c965f0d229a471fd98301d`）打
 与旧版一样，真正的逻辑在闭源的私有核心（DEX + `libopst_rt.so`）里，所以补丁在 apktool
 反编译出来的 smali 层完成，不修改任何 Java 源码。
 
+> **⚠️ 重要（v2.3.4 实机不可用）**
+> 实测 v2.3.4 的私有核心（`libopst_rt.so`）会在 `JNI_OnLoad` 校验自身 APK 的签名证书：
+> 把**官方原包不做任何改动、仅重新签名**后安装可以打开进程，但 `nativeloader` 虽显示 `dlopen ok`，
+> native 方法均未注册，App 一启动就崩溃：
+> `UnsatisfiedLinkError: No implementation found for boolean i.l.f61.l1OOl(android.content.Context)`。
+> 官方签名（`282786ea…`）原包可正常运行；任何重签名/改包（包括本目录补丁）都会失败。
+> 因此本目录的 v2.3.4 补丁目前只能作为代码层参考，**无法产出可运行的修改版 APK**；
+> 真机可用的最后一个修改版仍是 **v2.3.1**（补丁历史见 git 历史 / 本仓库旧版本）。
+
 - 原作者（上游项目）：**ShintoKosei** — https://github.com/ShintoKosei/Opusetta
 - 本仓库（修改版 fork）：**skydetechlife/Opusetta** — https://github.com/skydetechlife/Opusetta
 
@@ -78,13 +87,17 @@ apksigner sign --ks <your.keystore> --ks-key-alias <alias> \
 - 签名用的是自己的密钥，签名与官方版不同，因此**必须先卸载官方版再安装**（会丢配置）。
 - 验证：`apksigner verify --verbose`（v2+v3 通过）、`zipalign -c -P 16 -v 4`。
 
-### 验证情况
+### 验证情况（实测）
 
 - `mods/scripts/apply_patches.py` 对 v2.3.4 的 apktool 反编译树干净应用（无 `.rej`）。
 - `apktool b` 重建成功（资源 + smali 均通过）。
-- 未在真机实跑验证：v2.3.4 的 `libopst_rt.so` 在 app_process 探测环境（即使把进程名伪装为
-  包名）JNI_OnLoad 仍失败/退出，无法像 v2.3.1 那样直接黑盒调用 native 方法；`mods/probe/`
-  保留的是 v2.3.1 的历史探测记录。
+- **真机实测失败**：重签名后的 v2.3.4（包括官方原包仅重签名）安装后启动即崩：
+  `UnsatisfiedLinkError: No implementation found for boolean i.l.f61.l1OOl(android.content.Context)`。
+  logcat 里 `nativeloader` 显示 `Load .../base.apk!/lib/arm64-v8a/libopst_rt.so ... ok`，随后
+  native 方法却全部未注册，说明 `JNI_OnLoad` 因签名校验未通过而跳过了 `RegisterNatives`。
+  官方签名原包（`282786ea…`）同机可正常启动。
+- 结论：v2.3.4 起私有核心绑定官方签名证书，重签名/改包的版本无法运行；真机已回滚到
+  v2.3.1 修改版（`versionCode 52`）。若要继续用 v2.3.4，需要在 native 层绕过该校验。
 
 ### 注意
 
@@ -147,13 +160,19 @@ Notes:
   mismatch; config is lost).
 - Checks: `apksigner verify --verbose` (v2+v3 pass), `zipalign -c -P 16 -v 4`.
 
-### Verification status
+### Verification status (on-device)
 
 - `mods/scripts/apply_patches.py` applies cleanly to the v2.3.4 apktool tree (no `.rej`).
 - `apktool b` rebuilds successfully (resources + smali).
-- Not verified on a device: in the app_process probe environment the v2.3.4 `libopst_rt.so`
-  fails/exits in `JNI_OnLoad` (even with the process name faked to the package name), so the
-  v2.3.1-style black-box probe cannot run. `mods/probe/` keeps the historical v2.3.1 probe.
+- **On-device test failed**: any re-signed v2.3.4 build (even the untouched official APK
+  re-signed only) crashes on launch with
+  `UnsatisfiedLinkError: No implementation found for boolean i.l.f61.l1OOl(android.content.Context)`.
+  Logcat shows `nativeloader` loading `base.apk!/lib/arm64-v8a/libopst_rt.so ... ok`, yet no native
+  methods are registered — the `JNI_OnLoad` signature check skips `RegisterNatives`. The
+  official-signed APK (`282786ea…`) launches fine on the same device.
+- Conclusion: from v2.3.4 the private core is bound to the official signing certificate, so
+  re-signed/modified builds cannot run. The device was rolled back to the v2.3.1 mod
+  (`versionCode 52`). Supporting v2.3.4 would require bypassing the check at the native layer.
 
 ### Caveats
 

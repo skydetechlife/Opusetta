@@ -6,12 +6,13 @@
 
 **简体中文** · [English](README.en.md)
 
-> **本仓库说明** — 本仓库是原作者 **[ShintoKosei](https://github.com/ShintoKosei/Opusetta)** 的 **Opusetta** 的修改版 fork（`skydetechlife/Opusetta`），已适配上游 v2.3.4（versionCode 55）。
+> **本仓库说明** — 本仓库是原作者 **[ShintoKosei](https://github.com/ShintoKosei/Opusetta)** 的 **Opusetta** 的修改版 fork（`skydetechlife/Opusetta`），代码已同步到上游 v2.3.4（versionCode 55）。
 > 原项目与原作者：ShintoKosei · https://github.com/ShintoKosei/Opusetta
-> 本 fork 的改动与构建说明见 [`mods/README.md`](mods/README.md)：
-> 1) 屏蔽私有核心远程开关下发的 `blocked`/`forceUpdate` 判定，不再被远程终止或强制升级；
-> 2) 关闭「使用情况与诊断」匿名统计上报；
-> 3) 上游已移除 `[FORCE_UPDATE]` 标记解析与旧版后台心跳任务，对应旧补丁随之退役；其余守卫（CN/HK/MO 名单、真实 SIM/MCC/时区语言泄漏、出口 IP 检查）保持不变。
+> **注意：v2.3.4 的私有核心在 native 层校验官方 APK 签名，重新签名/改包后会启动闪退（JNI 未注册），因此 v2.3.4 补丁仅作代码参考，真机可用的仍是 v2.3.1（versionCode 52）修改版。** 详见 [`mods/README.md`](mods/README.md)。
+> 本 fork 已做的改动：
+> 1) 屏蔽私有核心远程开关下发的 `blocked`/`forceUpdate` 判定（v2.3.1 已生效；v2.3.4 留有补丁）；
+> 2) 关闭「使用情况与诊断」匿名统计上报（v2.3.4 补丁）；
+> 3) 上游已移除 `[FORCE_UPDATE]` 标记解析与旧版后台心跳任务，对应旧补丁退役；其余守卫（CN/HK/MO 名单、真实 SIM/MCC/时区语言泄漏、出口 IP 检查）保持不变。
 
 基于最新 `libxposed` API 102 构建的现代化 Android 设备环境守卫模块。针对 Claude 等对地区与环境信号敏感的客户端，提供电信/SIM、时区、语言 / Configuration、GPS/融合定位（含微漂移）、设备型号（`Build.*`）、确定性 `ANDROID_ID`、Wi-Fi 信息净化与合成、非计费网络及代理/VPN 痕迹隐藏，并配备启动前断网熔断守卫、本机 IP 与环境体检及双 UI 引擎（Miuix / Material 3 Expressive）。
 
