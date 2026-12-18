@@ -1,0 +1,44 @@
+--- a/smali/i/l/b61.smali
++++ b/smali/i/l/b61.smali
+@@ -347,6 +347,9 @@
+     .line 137
+     move-result v4
+ 
++    # patched: ignore remote gate verdict (never blocked)
++    const/4 v4, 0x0
++
+     .line 138
+     iget-object v1, v1, Li/l/tw0;->O101:Ljava/lang/Object;
+ 
+@@ -363,6 +366,9 @@
+     .line 145
+     move-result v1
+ 
++    # patched: ignore remote gate verdict (never force update)
++    const/16 v1, 0x37
++
+     .line 146
+     new-instance v5, Li/l/w41;
+ 
+--- a/smali/i/l/i40.smali
++++ b/smali/i/l/i40.smali
+@@ -1217,6 +1217,9 @@
+     .line 544
+     move-result v2
+ 
++    # patched: ignore remote gate verdict (never blocked)
++    const/4 v2, 0x0
++
+     .line 545
+     iget-object v1, v1, Li/l/tw0;->O101:Ljava/lang/Object;
+ 
+@@ -1233,6 +1236,9 @@
+     .line 552
+     move-result v1
+ 
++    # patched: ignore remote gate verdict (never force update)
++    const/16 v1, 0x37
++
+     .line 553
+     const/4 v11, 0x1
+ 

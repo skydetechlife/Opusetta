@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply the smali patches in ../patches to an apktool-decompiled Opusetta v2.3.1 tree.
+"""Apply the smali patches in ../patches to an apktool-decompiled Opusetta v2.3.4 tree.
 
 Usage: python3 apply_patches.py <apktool-out-dir>
 """

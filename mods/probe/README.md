@@ -1,3 +1,5 @@
+> 历史资料：本目录的探测针对 **v2.3.1** 的 `libcr_core.so` / `o.Rt`。v2.3.4 改为 `libopst_rt.so` / `i.l.a`，在 app_process 环境下 `JNI_OnLoad` 返回 `JNI_ERR`（伪装进程名后进程也会退出），v2.3.1 式黑盒探测无法直接复用。
+
 # Native probe (app_process)
 
 Black-box probe used to characterise `libcr_core.so`'s `o.Rt` natives on a rooted device.

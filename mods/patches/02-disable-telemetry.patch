@@ -1,0 +1,23 @@
+--- a/smali/i/l/a7.smali
++++ b/smali/i/l/a7.smali
+@@ -34,6 +34,10 @@
+ .method public static IlO10(Landroid/content/Context;)Z
+     .locals 2
+ 
++    # patched: disable usage & diagnostics telemetry
++    const/4 v0, 0x0
++    return v0
++
+     .line 1
+     sget-object v0, Li/l/a;->IlO10:Ljava/util/concurrent/atomic/AtomicBoolean;
+ 
+@@ -1561,6 +1565,9 @@
+ .method public static l1l0O(Landroid/content/Context;Z)V
+     .locals 9
+ 
++    # patched: disable usage & diagnostics telemetry
++    return-void
++
+     .line 1
+     :try_start_0
+     sget-object v0, Li/l/a;->IlO10:Ljava/util/concurrent/atomic/AtomicBoolean;
